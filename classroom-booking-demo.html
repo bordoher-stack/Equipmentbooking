@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classroom Equipment Booking System</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f9fa;--bg2:#fff;--bg3:#f1f3f5;
+  --text:#1a1a2e;--text2:#555;--text3:#888;
+  --border:#e0e0e0;--border2:#ccc;
+  --blue:#185FA5;--blue-bg:#e6f1fb;--blue-text:#0C447C;
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --warn:#BA7517;--warn-bg:#FAEEDA;
+  --danger:#A32D2D;--danger-bg:#FCEBEB;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--text);background:var(--bg);min-height:100vh}
+.hidden{display:none!important}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-pending{background:var(--warn-bg);color:var(--warn)}
+.badge-approved{background:var(--blue-bg);color:var(--blue-text)}
+.badge-active{background:var(--green-bg);color:var(--green)}
+.badge-completed{background:#f1f3f5;color:#555}
+.badge-rejected{background:var(--danger-bg);color:var(--danger)}
+.badge-cancelled{background:#f1f3f5;color:#888}
+.badge-available{background:var(--green-bg);color:var(--green)}
+.badge-unavailable{background:var(--danger-bg);color:var(--danger)}
+nav{background:#fff;border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:10;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.nav-brand{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--blue)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-user{font-size:13px;color:var(--text2);background:var(--blue-bg);padding:4px 10px;border-radius:20px;color:var(--blue-text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);border:1px solid var(--border2);background:#fff;color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;text-decoration:none}
+.btn:hover{background:var(--bg3)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:var(--blue-text)}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border-color:#f7c1c1}
+.btn-danger:hover{background:#f7c1c1}
+.btn-success{background:var(--green-bg);color:var(--green);border-color:#C0DD97}
+.btn-success:hover{background:#C0DD97}
+.btn-sm{padding:4px 9px;font-size:12px}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:210px;background:#fff;border-right:1px solid var(--border);padding:1rem 0;flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.sidebar-section{padding:0 1rem .5rem;font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:.5rem}
+.sidebar-item{display:flex;align-items:center;gap:9px;padding:9px 1rem;cursor:pointer;color:var(--text2);font-size:13px;border-left:3px solid transparent;transition:all .15s}
+.sidebar-item:hover{background:var(--bg3);color:var(--text)}
+.sidebar-item.active{background:var(--blue-bg);color:var(--blue);border-left-color:var(--blue);font-weight:600}
+.content{flex:1;padding:1.75rem;max-width:1000px}
+.page-title{font-size:20px;font-weight:600;margin-bottom:1.25rem;color:var(--text)}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.25rem}
+.card-title{font-size:15px;font-weight:600;margin-bottom:1rem;color:var(--text)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:1.25rem}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem;text-align:center}
+.stat-num{font-size:26px;font-weight:700;margin-bottom:3px}
+.stat-label{font-size:12px;color:var(--text2)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:9px 12px;font-size:12px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border);background:var(--bg3)}
+td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+.search-row{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+input,select,textarea{font-family:inherit;font-size:13px;color:var(--text);background:#fff;border:1px solid var(--border2);border-radius:var(--radius);padding:7px 10px;width:100%;outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(24,95,165,.1)}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200}
+.modal{background:#fff;border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.75rem;width:440px;max-width:95vw;box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:1.25rem}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
+.equip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.equip-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem;cursor:pointer;transition:all .15s}
+.equip-card:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(24,95,165,.1);transform:translateY(-1px)}
+.equip-icon{width:40px;height:40px;border-radius:var(--radius);background:var(--blue-bg);display:flex;align-items:center;justify-content:center;margin-bottom:.85rem;font-size:20px;color:var(--blue)}
+.equip-name{font-size:13px;font-weight:600;margin-bottom:4px;color:var(--text)}
+.equip-meta{font-size:12px;color:var(--text2);margin-bottom:5px}
+.action-row{display:flex;gap:6px;flex-wrap:wrap}
+.alert{padding:9px 13px;border-radius:var(--radius);font-size:13px;margin-bottom:1rem;border:1px solid}
+.alert-danger{background:var(--danger-bg);color:var(--danger);border-color:#f7c1c1}
+.alert-success{background:var(--green-bg);color:var(--green);border-color:#C0DD97}
+/* Login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e6f1fb 0%,#f8f9fa 60%);padding:2rem}
+.login-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:2.25rem;width:380px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.login-brand{text-align:center;margin-bottom:1.75rem}
+.login-brand .brand-icon{width:56px;height:56px;background:var(--blue-bg);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-size:28px;color:var(--blue)}
+.login-brand h1{font-size:20px;font-weight:700;margin-bottom:3px;color:var(--text)}
+.login-brand p{font-size:13px;color:var(--text2)}
+.role-selector{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem}
+.role-btn{padding:.875rem;border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;text-align:center;background:#fff;transition:all .15s}
+.role-btn:hover{border-color:var(--blue);background:var(--blue-bg)}
+.role-btn.selected{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+.role-btn i{display:block;font-size:22px;margin-bottom:5px}
+.role-btn span{font-size:12px;font-weight:600}
+.divider{border:none;border-top:1px solid var(--border);margin:1.25rem 0}
+.hint{font-size:11px;color:var(--text3);text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+
+<div id="app">
+<!-- Login -->
+<div class="login-wrap" id="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon"><i class="ti ti-school"></i></div>
+      <h1>Equipment Booking</h1>
+      <p>Classroom Resource Management System</p>
+    </div>
+    <div class="form-group">
+      <label>Select your role</label>
+      <div class="role-selector">
+        <div class="role-btn selected" id="role-teacher" onclick="selectRole('teacher')">
+          <i class="ti ti-user-check"></i><span>Teacher</span>
+        </div>
+        <div class="role-btn" id="role-manager" onclick="selectRole('manager')">
+          <i class="ti ti-settings"></i><span>Equipment Manager</span>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Select user</label>
+      <select id="login-user"><option value="">Choose a user...</option></select>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" placeholder="Any password works (demo)" value="demo123">
+    </div>
+    <div id="login-error" class="alert alert-danger hidden">Please select a user to continue.</div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doLogin()">
+      <i class="ti ti-login"></i> Sign in
+    </button>
+    <p class="hint">Demo system — select any user and click Sign in</p>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="main-app" class="hidden">
+  <nav>
+    <div class="nav-brand"><i class="ti ti-school"></i> Equipment Booking System</div>
+    <div class="nav-right">
+      <span class="nav-user" id="nav-user-info"></span>
+      <button class="btn btn-sm" onclick="logout()"><i class="ti ti-logout"></i> Logout</button>
+    </div>
+  </nav>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="content" id="main-content"></div>
+  </div>
+</div>
+</div>
+
+<!-- Modal container -->
+<div id="modal-container"></div>
+
+<script>
+const DB={
+  categories:[
+    {id:1,name:"Audio/Visual"},{id:2,name:"Computing"},
+    {id:3,name:"Science Lab"},{id:4,name:"Sports & PE"},{id:5,name:"Presentation"}
+  ],
+  equipment:[
+    {id:1,name:"Projector - Epson EX5260",catId:1,status:"Available",qty:6},
+    {id:2,name:"Laptop Cart (10 units)",catId:2,status:"Available",qty:3},
+    {id:3,name:"Wireless Mic System",catId:1,status:"Available",qty:4},
+    {id:4,name:"Digital Oscilloscope",catId:3,status:"Available",qty:8},
+    {id:5,name:"iPad Set (15 units)",catId:2,status:"Available",qty:2},
+    {id:6,name:"Interactive Whiteboard",catId:5,status:"Available",qty:4},
+    {id:7,name:"HD Video Camera",catId:1,status:"Unavailable",qty:2},
+    {id:8,name:"Badminton Set",catId:4,status:"Available",qty:5},
+    {id:9,name:"Portable PA Speaker",catId:1,status:"Available",qty:6},
+    {id:10,name:"VR Headset Set",catId:2,status:"Available",qty:2},
+    {id:11,name:"Chemistry Kit",catId:3,status:"Available",qty:10},
+    {id:12,name:"Laser Pointer (Class 2)",catId:5,status:"Available",qty:15}
+  ],
+  teachers:[
+    {id:1,name:"Ms. Sarah Chen",email:"s.chen@school.edu",dept:"Mathematics"},
+    {id:2,name:"Mr. James Patel",email:"j.patel@school.edu",dept:"Science"},
+    {id:3,name:"Ms. Elena Russo",email:"e.russo@school.edu",dept:"Arts"},
+    {id:4,name:"Mr. David Kim",email:"d.kim@school.edu",dept:"Physical Education"}
+  ],
+  managers:[
+    {id:1,name:"Mr. Tom Walsh",email:"t.walsh@school.edu",dept:"Facilities"},
+    {id:2,name:"Ms. Priya Nair",email:"p.nair@school.edu",dept:"Facilities"}
+  ],
+  bookings:[
+    {id:1,teacherId:1,equipId:1,date:"2025-06-20",start:"09:00",end:"11:00",status:"Approved"},
+    {id:2,teacherId:2,equipId:4,date:"2025-06-20",start:"13:00",end:"15:00",status:"Pending"},
+    {id:3,teacherId:3,equipId:6,date:"2025-06-21",start:"10:00",end:"12:00",status:"Pending"},
+    {id:4,teacherId:1,equipId:2,date:"2025-06-19",start:"08:00",end:"10:00",status:"Active"},
+    {id:5,teacherId:4,equipId:8,date:"2025-06-18",start:"14:00",end:"16:00",status:"Completed"},
+    {id:6,teacherId:2,equipId:9,date:"2025-06-22",start:"09:00",end:"10:00",status:"Pending"},
+    {id:7,teacherId:1,equipId:5,date:"2025-06-17",start:"11:00",end:"13:00",status:"Rejected"},
+    {id:8,teacherId:3,equipId:3,date:"2025-06-23",start:"15:00",end:"17:00",status:"Pending"},
+    {id:9,teacherId:4,equipId:1,date:"2025-06-24",start:"09:00",end:"11:00",status:"Approved"},
+    {id:10,teacherId:2,equipId:10,date:"2025-06-25",start:"13:00",end:"15:00",status:"Pending"}
+  ],
+  nextBookingId:11,nextEquipId:13
+};
+
+let currentUser=null,currentRole=null,currentPage='dashboard';
+
+function selectRole(r){
+  currentRole=r;
+  document.getElementById('role-teacher').classList.toggle('selected',r==='teacher');
+  document.getElementById('role-manager').classList.toggle('selected',r==='manager');
+  const sel=document.getElementById('login-user');
+  sel.innerHTML='<option value="">Choose a user...</option>';
+  const list=r==='teacher'?DB.teachers:DB.managers;
+  list.forEach(u=>sel.innerHTML+=`<option value="${u.id}">${u.name} — ${u.dept}</option>`);
+}
+
+function doLogin(){
+  const uid=parseInt(document.getElementById('login-user').value);
+  const err=document.getElementById('login-error');
+  if(!uid){err.classList.remove('hidden');return;}
+  err.classList.add('hidden');
+  const list=currentRole==='teacher'?DB.teachers:DB.managers;
+  currentUser=list.find(u=>u.id===uid);
+  document.getElementById('login-page').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  document.getElementById('nav-user-info').textContent=currentUser.name+' · '+(currentRole==='teacher'?'Teacher':'Manager');
+  buildSidebar();
+  navigate('dashboard');
+}
+
+function logout(){
+  currentUser=null;currentRole=null;currentPage='dashboard';
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('login-page').classList.remove('hidden');
+  document.getElementById('login-user').value='';
+  selectRole('teacher');
+}
+
+const teacherMenu=[
+  {id:'dashboard',icon:'ti-layout-dashboard',label:'Dashboard'},
+  {id:'equipment',icon:'ti-devices',label:'Browse Equipment'},
+  {id:'my-bookings',icon:'ti-calendar',label:'My Bookings'},
+  {id:'new-booking',icon:'ti-calendar-plus',label:'New Booking'}
+];
+const managerMenu=[
+  {id:'dashboard',icon:'ti-layout-dashboard',label:'Dashboard'},
+  {id:'equipment',icon:'ti-devices',label:'Equipment'},
+  {id:'all-bookings',icon:'ti-list',label:'All Bookings'},
+  {id:'categories',icon:'ti-tag',label:'Categories'}
+];
+
+function buildSidebar(){
+  const menu=currentRole==='teacher'?teacherMenu:managerMenu;
+  const sb=document.getElementById('sidebar');
+  sb.innerHTML=`<div class="sidebar-section">${currentRole==='teacher'?'Teacher':'Manager'} Menu</div>`;
+  menu.forEach(m=>{
+    sb.innerHTML+=`<div class="sidebar-item" id="nav-${m.id}" onclick="navigate('${m.id}')"><i class="ti ${m.icon}"></i>${m.label}</div>`;
+  });
+}
+
+function navigate(page){
+  currentPage=page;
+  document.querySelectorAll('.sidebar-item').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('nav-'+page);
+  if(el)el.classList.add('active');
+  const c=document.getElementById('main-content');
+  c.innerHTML='';
+  if(page==='dashboard')renderDashboard(c);
+  else if(page==='equipment')renderEquipment(c);
+  else if(page==='my-bookings')renderMyBookings(c);
+  else if(page==='new-booking')renderNewBooking(c);
+  else if(page==='all-bookings')renderAllBookings(c);
+  else if(page==='categories')renderCategories(c);
+}
+
+function gE(id){return(DB.equipment.find(e=>e.id===id)||{name:'Unknown'}).name;}
+function gT(id){return(DB.teachers.find(t=>t.id===id)||{name:'Unknown'}).name;}
+function gC(id){return(DB.categories.find(c=>c.id===id)||{name:'Unknown'}).name;}
+function fD(d){return new Date(d+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});}
+function statusBadge(s){return `<span class="badge badge-${s.toLowerCase()}">${s}</span>`;}
+
+function renderDashboard(c){
+  if(currentRole==='teacher'){
+    const myB=DB.bookings.filter(b=>b.teacherId===currentUser.id);
+    const pending=myB.filter(b=>b.status==='Pending').length;
+    const active=myB.filter(b=>b.status==='Active').length;
+    const avail=DB.equipment.filter(e=>e.status==='Available').length;
+    c.innerHTML=`
+    <div class="page-title">Welcome back, ${currentUser.name} <span style="font-size:14px;font-weight:400;color:var(--text2)">(${currentUser.dept})</span></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">${myB.length}</div><div class="stat-label">Total bookings</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--warn)">${pending}</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green)">${active}</div><div class="stat-label">Active now</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--blue)">${avail}</div><div class="stat-label">Items available</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent bookings</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Equipment</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>${myB.slice().reverse().slice(0,6).map(b=>`<tr>
+          <td style="font-weight:500">${gE(b.equipId)}</td>
+          <td>${fD(b.date)}</td><td>${b.start} – ${b.end}</td>
+          <td>${statusBadge(b.status)}</td>
+        </tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:1rem">No bookings yet</td></tr>'}
+        </tbody>
+      </table></div>
+    </div>
+    <button class="btn btn-primary" onclick="navigate('new-booking')"><i class="ti ti-plus"></i> Make a new booking</button>`;
+  } else {
+    const total=DB.bookings.length;
+    const pending=DB.bookings.filter(b=>b.status==='Pending').length;
+    const active=DB.bookings.filter(b=>b.status==='Active').length;
+    const equip=DB.equipment.length;
+    c.innerHTML=`
+    <div class="page-title">Manager Dashboard</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Total bookings</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--warn)">${pending}</div><div class="stat-label">Pending approval</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green)">${active}</div><div class="stat-label">Active now</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--blue)">${equip}</div><div class="stat-label">Equipment items</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clock" style="color:var(--warn)"></i> Pending approvals</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Teacher</th><th>Equipment</th><th>Date</th><th>Time</th><th>Actions</th></tr></thead>
+        <tbody>${DB.bookings.filter(b=>b.status==='Pending').map(b=>`<tr>
+          <td>${gT(b.teacherId)}</td>
+          <td style="font-weight:500">${gE(b.equipId)}</td>
+          <td>${fD(b.date)}</td><td>${b.start} – ${b.end}</td>
+          <td><div class="action-row">
+            <button class="btn btn-success btn-sm" onclick="approveBooking(${b.id})"><i class="ti ti-check"></i> Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectBooking(${b.id})"><i class="ti ti-x"></i> Reject</button>
+          </div></td>
+        </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:1rem">No pending approvals</td></tr>'}
+        </tbody>
+      </table></div>
+    </div>`;
+  }
+}
+
+function renderEquipment(c){
+  const isMgr=currentRole==='manager';
+  c.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+    <div class="page-title" style="margin:0">Equipment</div>
+    ${isMgr?`<button class="btn btn-primary" onclick="showEquipModal(null)"><i class="ti ti-plus"></i> Add equipment</button>`:''}
+  </div>
+  <div class="search-row">
+    <input type="text" id="eq-q" placeholder="Search by name..." oninput="filterEquip()" style="max-width:240px">
+    <select id="eq-cat" onchange="filterEquip()" style="max-width:180px">
+      <option value="">All categories</option>
+      ${DB.categories.map(cat=>`<option value="${cat.id}">${cat.name}</option>`).join('')}
+    </select>
+    <select id="eq-st" onchange="filterEquip()" style="max-width:160px">
+      <option value="">All statuses</option>
+      <option value="Available">Available</option>
+      <option value="Unavailable">Unavailable</option>
+    </select>
+  </div>
+  <div id="equip-list"></div>`;
+  filterEquip();
+}
+
+const catIcons={1:'ti-speakerphone',2:'ti-device-laptop',3:'ti-flask',4:'ti-ball-football',5:'ti-presentation'};
+
+function filterEquip(){
+  const q=(document.getElementById('eq-q').value||'').toLowerCase();
+  const cat=document.getElementById('eq-cat').value;
+  const st=document.getElementById('eq-st').value;
+  const isMgr=currentRole==='manager';
+  let items=DB.equipment.filter(e=>{
+    if(q&&!e.name.toLowerCase().includes(q))return false;
+    if(cat&&e.catId!=cat)return false;
+    if(st&&e.status!==st)return false;
+    return true;
+  });
+  const el=document.getElementById('equip-list');
+  if(!el)return;
+  if(!items.length){el.innerHTML='<div style="color:var(--text3);text-align:center;padding:2rem">No equipment found</div>';return;}
+  if(isMgr){
+    el.innerHTML=`<div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Qty</th><th>Actions</th></tr></thead>
+      <tbody>${items.map(e=>`<tr>
+        <td style="font-weight:500">${e.name}</td>
+        <td style="color:var(--text2)">${gC(e.catId)}</td>
+        <td>${statusBadge(e.status)}</td>
+        <td>${e.qty}</td>
+        <td><div class="action-row">
+          <button class="btn btn-sm" onclick="showEquipModal(DB.equipment.find(e=>e.id===${e.id}))"><i class="ti ti-edit"></i> Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteEquip(${e.id})"><i class="ti ti-trash"></i></button>
+        </div></td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div></div>`;
+  } else {
+    el.innerHTML=`<div class="equip-grid">${items.map(e=>`
+      <div class="equip-card" onclick="selectEquip(${e.id})">
+        <div class="equip-icon"><i class="ti ${catIcons[e.catId]||'ti-device-desktop'}"></i></div>
+        <div class="equip-name">${e.name}</div>
+        <div class="equip-meta">Qty: ${e.qty} &nbsp;·&nbsp; ${gC(e.catId)}</div>
+        <div>${statusBadge(e.status)}</div>
+        ${e.status==='Available'?`<div style="margin-top:8px"><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();selectEquip(${e.id})"><i class="ti ti-calendar-plus"></i> Book</button></div>`:''}
+      </div>`).join('')}
+    </div>`;
+  }
+}
+
+function selectEquip(id){
+  navigate('new-booking');
+  setTimeout(()=>{const s=document.getElementById('bk-equip');if(s)s.value=id;},60);
+}
+
+function renderMyBookings(c){
+  c.innerHTML=`<div class="page-title">My Bookings</div>
+  <div class="search-row">
+    <select id="mb-st" onchange="refreshMyBookings()" style="max-width:180px">
+      <option value="">All statuses</option>
+      ${['Pending','Approved','Active','Completed','Rejected','Cancelled'].map(s=>`<option>${s}</option>`).join('')}
+    </select>
+  </div>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>Equipment</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="mb-body"></tbody>
+  </table></div></div>`;
+  refreshMyBookings();
+}
+
+function refreshMyBookings(){
+  const f=(document.getElementById('mb-st')||{}).value||'';
+  let items=DB.bookings.filter(b=>b.teacherId===currentUser.id);
+  if(f)items=items.filter(b=>b.status===f);
+  const tbody=document.getElementById('mb-body');
+  if(!tbody)return;
+  tbody.innerHTML=items.slice().reverse().map(b=>`<tr>
+    <td style="font-weight:500">${gE(b.equipId)}</td>
+    <td>${fD(b.date)}</td><td>${b.start} – ${b.end}</td>
+    <td>${statusBadge(b.status)}</td>
+    <td>${(b.status==='Pending'||b.status==='Approved')?
+      `<button class="btn btn-danger btn-sm" onclick="cancelBooking(${b.id})"><i class="ti ti-x"></i> Cancel</button>`
+      :'<span style="color:var(--text3)">—</span>'}</td>
+  </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:1rem">No bookings found</td></tr>';
+}
+
+function renderNewBooking(c){
+  c.innerHTML=`<div class="page-title">New Booking</div>
+  <div class="card" style="max-width:500px">
+    <div id="bk-alert"></div>
+    <div class="form-group">
+      <label>Equipment</label>
+      <select id="bk-equip">
+        <option value="">Select equipment...</option>
+        ${DB.equipment.filter(e=>e.status==='Available').map(e=>`<option value="${e.id}">${e.name} (${gC(e.catId)})</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label>Booking date</label><input type="date" id="bk-date" min="${new Date().toISOString().split('T')[0]}"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Start time</label><input type="time" id="bk-start"></div>
+      <div class="form-group"><label>End time</label><input type="time" id="bk-end"></div>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0">
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="navigate('my-bookings')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitBooking()"><i class="ti ti-calendar-plus"></i> Submit booking</button>
+    </div>
+  </div>`;
+}
+
+function submitBooking(){
+  const equipId=parseInt(document.getElementById('bk-equip').value);
+  const date=document.getElementById('bk-date').value;
+  const start=document.getElementById('bk-start').value;
+  const end=document.getElementById('bk-end').value;
+  const al=document.getElementById('bk-alert');
+  if(!equipId||!date||!start||!end){al.innerHTML='<div class="alert alert-danger">Please fill in all fields.</div>';return;}
+  if(start>=end){al.innerHTML='<div class="alert alert-danger">End time must be after start time.</div>';return;}
+  const clash=DB.bookings.find(b=>b.equipId===equipId&&b.date===date&&!['Cancelled','Rejected'].includes(b.status)&&!(end<=b.start||start>=b.end));
+  if(clash){al.innerHTML=`<div class="alert alert-danger">Double-booking detected! This equipment is already booked from ${clash.start} to ${clash.end} on this date.</div>`;return;}
+  DB.bookings.push({id:DB.nextBookingId++,teacherId:currentUser.id,equipId,date,start,end,status:'Pending'});
+  navigate('my-bookings');
+}
+
+function cancelBooking(id){
+  const b=DB.bookings.find(b=>b.id===id);
+  if(b)b.status='Cancelled';
+  renderMyBookings(document.getElementById('main-content'));
+}
+
+function renderAllBookings(c){
+  c.innerHTML=`<div class="page-title">All Bookings</div>
+  <div class="search-row">
+    <input type="text" id="ab-q" placeholder="Search teacher or equipment..." oninput="filterAllBookings()" style="max-width:280px">
+    <select id="ab-st" onchange="filterAllBookings()" style="max-width:180px">
+      <option value="">All statuses</option>
+      ${['Pending','Approved','Active','Completed','Rejected','Cancelled'].map(s=>`<option>${s}</option>`).join('')}
+    </select>
+  </div>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>Teacher</th><th>Equipment</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="ab-body"></tbody>
+  </table></div></div>`;
+  filterAllBookings();
+}
+
+function filterAllBookings(){
+  const q=(document.getElementById('ab-q').value||'').toLowerCase();
+  const st=(document.getElementById('ab-st').value||'');
+  let items=[...DB.bookings].reverse().filter(b=>{
+    if(st&&b.status!==st)return false;
+    if(q&&!gT(b.teacherId).toLowerCase().includes(q)&&!gE(b.equipId).toLowerCase().includes(q))return false;
+    return true;
+  });
+  const tbody=document.getElementById('ab-body');
+  if(!tbody)return;
+  tbody.innerHTML=items.map(b=>`<tr>
+    <td>${gT(b.teacherId)}</td>
+    <td style="font-weight:500">${gE(b.equipId)}</td>
+    <td>${fD(b.date)}</td><td>${b.start} – ${b.end}</td>
+    <td>${statusBadge(b.status)}</td>
+    <td><div class="action-row">
+      ${b.status==='Pending'?`
+        <button class="btn btn-success btn-sm" onclick="approveBooking(${b.id})"><i class="ti ti-check"></i> Approve</button>
+        <button class="btn btn-danger btn-sm" onclick="rejectBooking(${b.id})"><i class="ti ti-x"></i> Reject</button>`
+      :b.status==='Approved'?`<button class="btn btn-sm" onclick="markActive(${b.id})"><i class="ti ti-player-play"></i> Mark active</button>
+        <button class="btn btn-success btn-sm" onclick="markCompleted(${b.id})"><i class="ti ti-check-all"></i> Complete</button>`
+      :'<span style="color:var(--text3)">—</span>'}
+    </div></td>
+  </tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:1rem">No bookings found</td></tr>';
+}
+
+function approveBooking(id){const b=DB.bookings.find(b=>b.id===id);if(b)b.status='Approved';navigate(currentPage);}
+function rejectBooking(id){const b=DB.bookings.find(b=>b.id===id);if(b)b.status='Rejected';navigate(currentPage);}
+function markActive(id){const b=DB.bookings.find(b=>b.id===id);if(b)b.status='Active';navigate(currentPage);}
+function markCompleted(id){const b=DB.bookings.find(b=>b.id===id);if(b)b.status='Completed';navigate(currentPage);}
+
+function renderCategories(c){
+  c.innerHTML=`<div class="page-title">Categories</div>
+  <div class="card" style="max-width:480px">
+    <div class="card-title">All categories</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Category name</th><th>Equipment count</th></tr></thead>
+      <tbody id="cat-body"></tbody>
+    </table></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.25rem 0">
+    <div class="card-title">Add new category</div>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="new-cat" placeholder="Category name" style="flex:1">
+      <button class="btn btn-primary" onclick="addCategory()"><i class="ti ti-plus"></i> Add</button>
+    </div>
+    <div id="cat-alert" style="margin-top:.5rem"></div>
+  </div>`;
+  refreshCatBody();
+}
+
+function refreshCatBody(){
+  const tbody=document.getElementById('cat-body');
+  if(!tbody)return;
+  tbody.innerHTML=DB.categories.map(cat=>`<tr>
+    <td style="font-weight:500">${cat.name}</td>
+    <td>${DB.equipment.filter(e=>e.catId===cat.id).length}</td>
+  </tr>`).join('');
+}
+
+function addCategory(){
+  const name=(document.getElementById('new-cat').value||'').trim();
+  const al=document.getElementById('cat-alert');
+  if(!name){al.innerHTML='<div class="alert alert-danger">Please enter a category name.</div>';return;}
+  DB.categories.push({id:DB.categories.length+1,name});
+  document.getElementById('new-cat').value='';
+  al.innerHTML='<div class="alert alert-success">Category added!</div>';
+  refreshCatBody();
+  setTimeout(()=>{if(al)al.innerHTML='';},2000);
+}
+
+function showEquipModal(equip){
+  const mc=document.getElementById('modal-container');
+  mc.innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-title">${equip?'Edit equipment':'Add equipment'}</div>
+      <div class="form-group"><label>Name</label><input type="text" id="m-name" value="${equip?equip.name:''}" placeholder="Equipment name"></div>
+      <div class="form-group"><label>Category</label><select id="m-cat">
+        ${DB.categories.map(cat=>`<option value="${cat.id}"${equip&&equip.catId===cat.id?' selected':''}>${cat.name}</option>`).join('')}
+      </select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Status</label><select id="m-st">
+          <option value="Available"${!equip||equip.status==='Available'?' selected':''}>Available</option>
+          <option value="Unavailable"${equip&&equip.status==='Unavailable'?' selected':''}>Unavailable</option>
+        </select></div>
+        <div class="form-group"><label>Quantity</label><input type="number" id="m-qty" min="1" value="${equip?equip.qty:1}"></div>
+      </div>
+      <div id="m-alert"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEquip(${equip?equip.id:'null'})"><i class="ti ti-check"></i> Save</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function closeModal(){document.getElementById('modal-container').innerHTML='';}
+
+function saveEquip(id){
+  const name=(document.getElementById('m-name').value||'').trim();
+  const catId=parseInt(document.getElementById('m-cat').value);
+  const status=document.getElementById('m-st').value;
+  const qty=parseInt(document.getElementById('m-qty').value)||1;
+  const al=document.getElementById('m-alert');
+  if(!name){al.innerHTML='<div class="alert alert-danger">Name is required.</div>';return;}
+  if(id&&id!=='null'){
+    const e=DB.equipment.find(e=>e.id===parseInt(id));
+    if(e){e.name=name;e.catId=catId;e.status=status;e.qty=qty;}
+  } else {
+    DB.equipment.push({id:DB.nextEquipId++,name,catId,status,qty});
+  }
+  closeModal();
+  navigate('equipment');
+}
+
+function deleteEquip(id){
+  if(!confirm('Delete this equipment item? This cannot be undone.'))return;
+  DB.equipment=DB.equipment.filter(e=>e.id!==id);
+  navigate('equipment');
+}
+
+selectRole('teacher');
+</script>
+</body>
+</html>
